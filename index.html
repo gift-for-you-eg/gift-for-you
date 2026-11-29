@@ -3,341 +3,405 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gift For You ❤️</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{--pink:#ed6b9b;--dark:#342333;--light:#fff4f8}
 *{box-sizing:border-box}
-body{margin:0;background:#f8f0ed;color:#39252e;font-family:Tahoma,Arial;line-height:1.8}
-button,input,textarea{font:inherit}
-button{border:0;cursor:pointer}
-header,footer{text-align:center;padding:18px;background:#402536;color:white}
-.logo{font-size:24px;font-weight:bold}
-.hero{text-align:center;padding:55px 18px;background:linear-gradient(140deg,#765064,#39202e);color:white}
-.hero h1{font-size:36px}
-.wrap{width:min(900px,92%);margin:auto}
-section{padding:35px 0}
-.panel{background:#fff;border-radius:20px;padding:22px;box-shadow:0 8px 25px #0001}
-h2{text-align:center;color:#a95383}
-label{display:block;margin-top:14px;font-weight:bold}
-input,textarea{width:100%;padding:12px;border:1px solid #e5d3ce;border-radius:12px;margin-top:6px}
-textarea{min-height:110px}
-button{background:#b86d7e;color:white;padding:12px 22px;border-radius:25px;margin:12px 0}
-.center{text-align:center}
-.date-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}
-.counter{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:650px;margin:20px auto}
-.unit{text-align:center;background:white;padding:12px;border-radius:14px}
-.unit strong{display:block;color:#b86d7e;font-size:25px}
-.unit span{font-size:13px}
-.preview-gallery,.scrapbook{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:15px}
-.preview-gallery img,.scrap img{width:100%;height:150px;object-fit:cover;border:7px solid white;box-shadow:0 4px 12px #0002}
-.scrap{background:white;padding:10px;text-align:center;transform:rotate(-2deg)}
-.scrap:nth-child(even){transform:rotate(2deg)}
-.letter{background:#fffaf2;padding:25px;border:1px solid #eadbd3;border-radius:15px;white-space:pre-wrap}
+body{margin:0;font-family:Arial,Tahoma,sans-serif;background:linear-gradient(135deg,#fff0f5,#fce1ed);color:var(--dark);min-height:100vh}
+.container{width:min(720px,92%);margin:28px auto;padding:25px;background:#fff;border-radius:24px;box-shadow:0 12px 40px #a94e7020}
+h1,h2{text-align:center;color:#d94f85}
+h1{font-size:30px}
+p{text-align:center;line-height:1.8}
+label{display:block;font-weight:bold;margin:16px 0 7px}
+input,textarea,select{width:100%;padding:13px;border:1px solid #e8cbd7;border-radius:12px;font-size:16px;background:#fffafd}
+textarea{min-height:100px;resize:vertical}
+button{border:0;border-radius:13px;padding:13px 20px;background:var(--pink);color:white;font-size:16px;font-weight:bold;cursor:pointer;margin-top:15px}
+button:disabled{opacity:.6;cursor:wait}
+.secondary{background:#76546a}
 .hidden{display:none!important}
-#received{display:none}
-.lock-screen{min-height:100vh;background:linear-gradient(140deg,#765064,#39202e);display:grid;place-items:center;padding:20px;color:white;text-align:center}
-.lock-card{width:min(420px,100%);padding:30px;background:#ffffff15;border:1px solid #ffffff44;border-radius:25px}
-.lock-card input{text-align:center;direction:ltr}
-.error{color:#ffd3d3}
-.recipient-hero{text-align:center;background:#f3dfe2;padding:45px 15px}
-.recipient-hero h1{color:#63384c;font-size:35px}
-.music-card{text-align:center;background:#4a2735;color:white;padding:20px;border-radius:20px}
-.music-card audio{width:100%}
-.surprise{text-align:center;background:#fff5f1;padding:40px 15px}
-.big-heart{font-size:55px;width:100px;height:100px;border-radius:50%;background:#bd627e;animation:pulse 1.5s infinite}
-.reveal{background:white;padding:20px;border-radius:15px;margin:20px auto;max-width:600px;font-size:20px}
-.notice{background:#fff2e8;padding:12px;border-radius:12px;font-size:13px;margin-top:15px}
-@keyframes pulse{50%{transform:scale(1.1)}}
-@media(min-width:650px){.preview-gallery,.scrapbook{grid-template-columns:repeat(3,1fr)}}
+.notice{background:#fff1f6;border-radius:12px;padding:12px;font-size:14px}
+#status{margin-top:12px;text-align:center;font-weight:bold}
+#shareLink{direction:ltr;text-align:left}
+.giftbox{font-size:100px;text-align:center;cursor:pointer;animation:bounce 1.5s infinite}
+@keyframes bounce{50%{transform:translateY(-12px)}}
+.photo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px}
+.photo-grid img{width:100%;height:180px;object-fit:cover;border-radius:15px}
+.big-heart{font-size:90px;text-align:center;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.answer{display:block;width:100%;text-align:center;background:#fff0f5;color:#8b3158;border:1px solid #f0bfd2}
+.answer:hover{background:#fbd8e6}
+footer{text-align:center;padding:20px;color:#9b6b80;font-size:13px}
 </style>
 </head>
 <body>
 
-<header><div class="logo">Gift For You ♡</div></header>
+<div class="container" id="creator">
+  <h1>🎁 Gift For You</h1>
+  <p>اصنع هدية مميزة لشخص بتحبه ❤️</p>
 
-<main id="home">
-<div class="hero">
-<h1>كل حكاية حلوة تستاهل تتروى ❤️</h1>
-<p>اصنع هدية مميزة واجمع أجمل ذكرياتك.</p>
-<button onclick="document.getElementById('create').scrollIntoView()">اصنع هديتك</button>
+  <label>اسمك</label>
+  <input id="sender" placeholder="اكتب اسمك">
+
+  <label>اسم الشخص اللي هتبعتهاله</label>
+  <input id="recipient" placeholder="اسم الشخص">
+
+  <label>لغة الهدية</label>
+  <select id="language">
+    <option value="ar">العربية</option>
+    <option value="en">English</option>
+  </select>
+
+  <label>كلمة مرور للهدية (اختياري)</label>
+  <input id="password" placeholder="سيبها فاضية لو مش عايز كلمة مرور">
+
+  <label>سؤال خاص للمستلم</label>
+  <input id="question" placeholder="مثلاً: أول مكان خرجنا فيه كان فين؟">
+
+  <label>الاختيار الأول</label>
+  <input id="answer1" placeholder="الاختيار الأول">
+
+  <label>الاختيار الثاني</label>
+  <input id="answer2" placeholder="الاختيار الثاني">
+
+  <label>الاختيار الثالث</label>
+  <input id="answer3" placeholder="الاختيار الثالث">
+
+  <label>رقم الإجابة الصحيحة</label>
+  <select id="correct">
+    <option value="0">الاختيار الأول</option>
+    <option value="1">الاختيار الثاني</option>
+    <option value="2">الاختيار الثالث</option>
+  </select>
+
+  <label>رسالة الإهداء</label>
+  <textarea id="message" placeholder="اكتب رسالتك الجميلة هنا ❤️"></textarea>
+
+  <label>تاريخ بداية الحكاية</label>
+  <input id="loveDate" type="date">
+
+  <label>كلام المفاجأة الأخيرة</label>
+  <textarea id="surprise" placeholder="اكتب مفاجأتك هنا..."></textarea>
+
+  <label>صور الذكريات (يمكن اختيار أكثر من صورة)</label>
+  <input id="photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+
+  <label>أغنية الهدية (اختياري)</label>
+  <input id="song" type="file" accept="audio/*">
+
+  <p class="notice">سيتم رفع الصور والأغنية إلى التخزين السحابي حتى تظهر عند فتح رابط الهدية من جهاز آخر. الحد الأقصى لحجم كل ملف 20 ميجابايت.</p>
+
+  <button id="createBtn" onclick="createGift()">إنشاء الهدية ❤️</button>
+  <div id="status"></div>
+
+  <div id="shareArea" class="hidden">
+    <h2>🎉 هديتك جاهزة!</h2>
+    <p>انسخ الرابط وابعته للشخص اللي بتحبه.</p>
+    <input id="shareLink" readonly>
+    <button onclick="copyLink()">نسخ رابط الهدية</button>
+    <button class="secondary" onclick="openGift()">فتح الهدية</button>
+  </div>
 </div>
 
-<section class="wrap" id="create">
-<div class="panel">
-<h2>💌 اصنع إهداءك الخاص</h2>
-
-<label>اسم المرسل</label>
-<input id="sender" placeholder="اكتب اسم المرسل">
-
-<label>اسم المستلم</label>
-<input id="recipient" placeholder="اكتب اسم المستلم">
-
-<label>كلمة مرور الهدية (اختيار المرسل)</label>
-<input id="password" placeholder="اكتب كلمة المرور">
-
-<label>الجملة الرومانسية</label>
-<input id="opening" placeholder="اكتب جملة جميلة">
-
-<label>رسالة الإهداء</label>
-<textarea id="message" placeholder="اكتب رسالتك هنا ❤️"></textarea>
-
-<label>تاريخ بداية الحكاية</label>
-<div class="date-grid">
-<input id="loveYear" type="number" placeholder="السنة">
-<input id="loveMonth" type="number" placeholder="الشهر">
-<input id="loveDay" type="number" placeholder="اليوم">
+<div class="container hidden" id="passwordScreen">
+  <h1>💌 هدية خاصة ليك</h1>
+  <p id="welcomePassword"></p>
+  <label id="passwordLabel">اكتب كلمة المرور</label>
+  <input id="passwordInput" type="password" placeholder="كلمة المرور">
+  <button onclick="checkPassword()">دخول ❤️</button>
+  <p id="passwordError"></p>
 </div>
 
-<label>صور الذكريات</label>
-<input id="photos" type="file" accept="image/*" multiple>
-<div class="preview-gallery" id="previewGallery"></div>
-
-<label>الأغنية الخاصة</label>
-<input id="song" type="file" accept="audio/*">
-<audio id="songPreview" controls class="hidden" style="width:100%;margin-top:10px"></audio>
-
-<label>المفاجأة داخل القلب</label>
-<textarea id="surpriseText" placeholder="اكتب المفاجأة الأخيرة"></textarea>
-
-<div class="center">
-<button onclick="makeGift()">إنشاء رابط الهدية ♡</button>
+<div class="container hidden" id="quizScreen">
+  <h1>❓ سؤال خاص</h1>
+  <h2 id="quizQuestion"></h2>
+  <div id="quizAnswers"></div>
+  <p id="quizError"></p>
 </div>
 
-<label>رابط الهدية</label>
-<input id="shareLink" readonly placeholder="سيظهر الرابط هنا">
-
-<div class="center">
-<button onclick="shareGift()">مشاركة الهدية ❤️</button>
+<div class="container hidden" id="giftScreen">
+  <h1 id="giftTitle"></h1>
+  <p id="giftIntro"></p>
+  <div class="giftbox" onclick="openBox()">🎁</div>
+  <p id="boxHint">اضغط على الهدية وافتح المفاجأة ❤️</p>
+  <div id="giftContent" class="hidden">
+    <h2 id="messageTitle">رسالة ليك ❤️</h2>
+    <p id="giftMessage"></p>
+    <h2 id="memoryTitle">ذكرياتنا 📸</h2>
+    <div id="photoGallery" class="photo-grid"></div>
+    <div id="songArea"></div>
+    <h2 id="counterTitle">من يوم ما بدأت حكايتنا ❤️</h2>
+    <h2 id="counter">❤️</h2>
+    <h2 id="surpriseTitle">المفاجأة الأخيرة</h2>
+    <div class="big-heart">❤️</div>
+    <p id="surpriseMessage"></p>
+    <p id="signature"></p>
+  </div>
 </div>
 
-<div class="notice">
-كلمة المرور قفل بسيط وليست حماية أمنية حقيقية. الصور والأغاني تحتاج تخزينًا سحابيًا حتى تصل للمستلم.
-</div>
-</div>
-</section>
-</main>
-
-<div id="received">
-<div id="lockScreen" class="lock-screen">
-<div class="lock-card">
-<div style="font-size:55px">♡</div>
-<h1>في هدية خاصة ليك</h1>
-<p>اكتب كلمة المرور لفتح الهدية</p>
-<input id="enteredPassword" type="password" placeholder="كلمة المرور">
-<button onclick="unlockGift()">افتح هديتك ❤️</button>
-<div id="passwordError" class="error"></div>
-</div>
-</div>
-
-<div id="giftContent" class="hidden">
-<div class="recipient-hero">
-<p id="toName"></p>
-<h1 id="openingLine"></h1>
-<p id="fromName"></p>
-</div>
-
-<section class="wrap">
-<h2>❤️ عداد ذكرياتنا</h2>
-<div class="counter">
-<div class="unit"><strong id="giftYears">0</strong><span>سنة</span></div>
-<div class="unit"><strong id="giftMonths">0</strong><span>شهر</span></div>
-<div class="unit"><strong id="giftDays">0</strong><span>يوم</span></div>
-<div class="unit"><strong id="giftHours">0</strong><span>ساعة</span></div>
-<div class="unit"><strong id="giftMinutes">0</strong><span>دقيقة</span></div>
-<div class="unit"><strong id="giftSeconds">0</strong><span>ثانية</span></div>
-</div>
-<p id="giftDateLabel" style="text-align:center"></p>
-</section>
-
-<section class="wrap">
-<h2>💌 رسالة من القلب</h2>
-<div class="letter" id="toMessage"></div>
-</section>
-
-<section class="wrap">
-<h2>📸 ألبوم ذكرياتنا</h2>
-<div class="scrapbook" id="giftGallery">
-<p>الصور ستظهر بعد ربط التخزين السحابي ❤️</p>
-</div>
-</section>
-
-<section class="wrap">
-<h2>🎵 أغنيتنا</h2>
-<div class="music-card">
-<div style="font-size:45px">♫</div>
-<p>الأغنية الخاصة بيكم</p>
-<p>ستظهر بعد ربط التخزين السحابي.</p>
-</div>
-</section>
-
-<section class="surprise">
-<h2>لسه في مفاجأة أخيرة...</h2>
-<p>اضغط على القلب</p>
-<button class="big-heart" onclick="revealSurprise()">♥</button>
-<div id="surpriseReveal" class="reveal hidden"></div>
-</section>
-</div>
-</div>
-
-<footer>
-<div class="logo">Gift For You ♡</div>
-<p>أجمل الهدايا هي اللي طالعة من القلب ❤️</p>
-</footer>
+<footer>Made with ❤️ Gift For You</footer>
 
 <script>
-let currentGift=null;
+const SUPABASE_URL = "https://welsochodeyrasxbiawc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_iumUkCFOulZdFBm0vBYhzg_DMyvFr33";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-function parseDate(y,m,d){
-y=Number(y);m=Number(m);d=Number(d);
-if(!Number.isInteger(y)||!Number.isInteger(m)||!Number.isInteger(d))return null;
-let date=new Date(y,m-1,d);
-if(date.getFullYear()!==y||date.getMonth()!==m-1||date.getDate()!==d)return null;
-return date;
+let currentGift = null;
+
+function el(id){return document.getElementById(id)}
+function show(id){el(id).classList.remove("hidden")}
+function hide(id){el(id).classList.add("hidden")}
+
+function encodeGift(data){
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  let binary = "";
+  bytes.forEach(b=>binary+=String.fromCharCode(b));
+  return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 }
 
-function formatDate(date){
-return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+function decodeGift(value){
+  value=value.replace(/-/g,"+").replace(/_/g,"/");
+  while(value.length%4)value+="=";
+  const binary=atob(value);
+  const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
 }
 
-function addMonths(date,n){
-let d=new Date(date),day=d.getDate();
-d.setDate(1);d.setMonth(d.getMonth()+n);
-d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));
-return d;
+async function uploadFile(file,folder){
+  if(!file)return null;
+  if(file.size>20*1024*1024){
+    throw new Error("حجم الملف أكبر من 20 ميجابايت: "+file.name);
+  }
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path=folder+"/"+crypto.randomUUID()+"-"+safeName;
+  const {error}=await db.storage.from("gift-media").upload(path,file,{
+    cacheControl:"3600",
+    upsert:false,
+    contentType:file.type
+  });
+  if(error)throw error;
+  const {data}=db.storage.from("gift-media").getPublicUrl(path);
+  return data.publicUrl;
 }
 
-function addYears(date,n){
-let d=new Date(date),day=d.getDate();
-d.setDate(1);d.setFullYear(d.getFullYear()+n);
-d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));
-return d;
+async function createGift(){
+  const btn=el("createBtn");
+  const status=el("status");
+  const photos=[...el("photos").files];
+  const song=el("song").files[0];
+
+  if(!el("recipient").value.trim()){
+    status.textContent="اكتب اسم الشخص اللي هتبعتهاله أولاً.";
+    return;
+  }
+  if(!el("message").value.trim()){
+    status.textContent="اكتب رسالة الإهداء الأول.";
+    return;
+  }
+
+  const question=el("question").value.trim();
+  const answers=[
+    el("answer1").value.trim(),
+    el("answer2").value.trim(),
+    el("answer3").value.trim()
+  ];
+  if(question && answers.some(a=>!a)){
+    status.textContent="لو كتبت سؤال، لازم تكتب الاختيارات الثلاثة.";
+    return;
+  }
+
+  btn.disabled=true;
+  status.textContent="جاري تجهيز الهدية ورفع الملفات... ⏳";
+
+  try{
+    const photoUrls=[];
+    for(let i=0;i<photos.length;i++){
+      status.textContent="جاري رفع الصورة "+(i+1)+" من "+photos.length+"...";
+      photoUrls.push(await uploadFile(photos[i],"photos"));
+    }
+
+    let songUrl=null;
+    if(song){
+      status.textContent="جاري رفع الأغنية...";
+      songUrl=await uploadFile(song,"songs");
+    }
+
+    const gift={
+      version:1,
+      sender:el("sender").value.trim(),
+      recipient:el("recipient").value.trim(),
+      language:el("language").value,
+      password:el("password").value,
+      question:question,
+      answers:question?answers:[],
+      correct:Number(el("correct").value),
+      message:el("message").value.trim(),
+      loveDate:el("loveDate").value,
+      surprise:el("surprise").value.trim(),
+      photos:photoUrls,
+      song:songUrl
+    };
+
+    const link=location.origin+location.pathname+"#gift="+encodeGift(gift);
+    el("shareLink").value=link;
+    currentGift=gift;
+    show("shareArea");
+    status.textContent="تم إنشاء الهدية بنجاح! ❤️";
+  }catch(error){
+    console.error(error);
+    status.textContent="حصلت مشكلة أثناء الرفع: "+(error.message||"حاول مرة أخرى");
+  }finally{
+    btn.disabled=false;
+  }
 }
 
-function getParts(value){
-let p=value.split("-").map(Number);
-let start=new Date(p[0],p[1]-1,p[2]),now=new Date();
-if(start>now)return {years:0,months:0,days:0,hours:0,minutes:0,seconds:0};
-let cursor=new Date(start),years=0,months=0;
-while(addYears(cursor,1)<=now){cursor=addYears(cursor,1);years++}
-while(addMonths(cursor,1)<=now){cursor=addMonths(cursor,1);months++}
-let diff=now-cursor;
-let days=Math.floor(diff/86400000);diff%=86400000;
-let hours=Math.floor(diff/3600000);diff%=3600000;
-let minutes=Math.floor(diff/60000);diff%=60000;
-let seconds=Math.floor(diff/1000);
-return {years,months,days,hours,minutes,seconds};
+async function copyLink(){
+  const link=el("shareLink").value;
+  try{
+    await navigator.clipboard.writeText(link);
+    el("status").textContent="تم نسخ الرابط! ابعته للشخص اللي بتحبه ❤️";
+  }catch(e){
+    el("shareLink").select();
+    document.execCommand("copy");
+    el("status").textContent="تم نسخ الرابط.";
+  }
 }
 
-function renderCounter(parts){
-Object.keys(parts).forEach(k=>{
-let el=document.getElementById("gift"+k[0].toUpperCase()+k.slice(1));
-if(el)el.textContent=parts[k];
-});
+function openGift(){
+  window.open(el("shareLink").value,"_blank");
 }
 
-document.getElementById("photos").addEventListener("change",()=>{
-let box=document.getElementById("previewGallery");
-box.innerHTML="";
-Array.from(document.getElementById("photos").files).slice(0,12).forEach(file=>{
-let img=document.createElement("img");
-img.src=URL.createObjectURL(file);
-box.appendChild(img);
-});
-});
-
-document.getElementById("song").addEventListener("change",()=>{
-let file=document.getElementById("song").files[0];
-if(file){
-let audio=document.getElementById("songPreview");
-audio.src=URL.createObjectURL(file);
-audio.classList.remove("hidden");
-}
-});
-
-function makeGift(){
-let sender=document.getElementById("sender").value.trim();
-let name=document.getElementById("recipient").value.trim();
-let password=document.getElementById("password").value.trim();
-let opening=document.getElementById("opening").value.trim();
-let message=document.getElementById("message").value.trim();
-let surprise=document.getElementById("surpriseText").value.trim();
-
-let date=parseDate(
-document.getElementById("loveYear").value,
-document.getElementById("loveMonth").value,
-document.getElementById("loveDay").value
-);
-
-if(!sender||!name||!password||!opening||!message||!surprise||!date){
-alert("من فضلك أكمل كل البيانات ❤️");
-return;
-}
-if(date>new Date()){
-alert("اختار تاريخ اليوم أو تاريخ سابق.");
-return;
+function startRecipient(){
+  const hash=location.hash;
+  if(!hash.startsWith("#gift="))return;
+  try{
+    currentGift=decodeGift(hash.substring(6));
+    hide("creator");
+    if(currentGift.password){
+      el("welcomePassword").textContent="أهلًا يا "+currentGift.recipient+"، الهدية دي معمولة مخصوص ليك.";
+      show("passwordScreen");
+    }else{
+      afterPassword();
+    }
+  }catch(error){
+    el("status").textContent="رابط الهدية غير صالح أو تالف.";
+  }
 }
 
-let data={sender,name,password,opening,message,surprise,loveDate:formatDate(date)};
-let encoded=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
-let link=location.href.split("#")[0]+"#gift="+encoded;
-document.getElementById("shareLink").value=link;
-alert("تم إنشاء رابط الهدية ❤️");
+function checkPassword(){
+  if(el("passwordInput").value===currentGift.password){
+    hide("passwordScreen");
+    afterPassword();
+  }else{
+    el("passwordError").textContent="كلمة المرور غير صحيحة، حاول تاني ❤️";
+  }
 }
 
-async function shareGift(){
-let link=document.getElementById("shareLink").value;
-if(!link){alert("أنشئ رابط الهدية أولاً");return}
-if(navigator.share){
-try{await navigator.share({title:"هدية خاصة لك ❤️",url:link})}catch(e){}
-}else{
-try{await navigator.clipboard.writeText(link);alert("تم نسخ الرابط ❤️")}
-catch(e){document.getElementById("shareLink").select();alert("انسخ الرابط يدوياً")}
-}
-}
-
-function loadGift(){
-if(!location.hash.startsWith("#gift="))return;
-try{
-currentGift=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));
-if(!currentGift.name||!currentGift.sender||!currentGift.password||!currentGift.loveDate)throw Error();
-
-document.getElementById("home").classList.add("hidden");
-document.getElementById("received").style.display="block";
-document.getElementById("toName").textContent="إلى "+currentGift.name+" ❤️";
-document.getElementById("fromName").textContent="من "+currentGift.sender;
-document.getElementById("openingLine").textContent=currentGift.opening;
-document.getElementById("toMessage").textContent=currentGift.message;
-document.getElementById("giftDateLabel").textContent="بداية الحكاية: "+currentGift.loveDate;
-}catch(e){alert("رابط الهدية غير صالح")}
+function afterPassword(){
+  if(currentGift.question){
+    el("quizQuestion").textContent=currentGift.question;
+    el("quizAnswers").innerHTML="";
+    currentGift.answers.forEach((answer,index)=>{
+      const button=document.createElement("button");
+      button.className="answer";
+      button.textContent=answer;
+      button.onclick=()=>{
+        if(index===currentGift.correct){
+          hide("quizScreen");
+          showGift();
+        }else{
+          el("quizError").textContent="مش دي الإجابة الصحيحة، حاول تاني 😊";
+        }
+      };
+      el("quizAnswers").appendChild(button);
+    });
+    show("quizScreen");
+  }else{
+    showGift();
+  }
 }
 
-function unlockGift(){
-if(!currentGift)return;
-let typed=document.getElementById("enteredPassword").value.trim();
-if(typed!==currentGift.password){
-document.getElementById("passwordError").textContent="كلمة المرور غير صحيحة ❤️";
-return;
-}
-document.getElementById("lockScreen").classList.add("hidden");
-document.getElementById("giftContent").classList.remove("hidden");
-function tick(){renderCounter(getParts(currentGift.loveDate))}
-tick();
-setInterval(tick,1000);
+function showGift(){
+  const en=currentGift.language==="en";
+  document.documentElement.lang=en?"en":"ar";
+  document.documentElement.dir=en?"ltr":"rtl";
+
+  el("giftTitle").textContent=en?
+    "A special gift for "+currentGift.recipient+" ❤️":
+    "هدية خاصة لـ "+currentGift.recipient+" ❤️";
+
+  el("giftIntro").textContent=en?
+    "Someone made something special just for you.":
+    "في حد عملك حاجة مميزة من قلبه.";
+
+  el("boxHint").textContent=en?"Tap the gift to open it ❤️":"اضغط على الهدية وافتح المفاجأة ❤️";
+  el("messageTitle").textContent=en?"A message for you ❤️":"رسالة ليك ❤️";
+  el("memoryTitle").textContent=en?"Our memories 📸":"ذكرياتنا 📸";
+  el("counterTitle").textContent=en?"Since our story began ❤️":"من يوم ما بدأت حكايتنا ❤️";
+  el("surpriseTitle").textContent=en?"One last surprise":"المفاجأة الأخيرة";
+
+  el("giftMessage").textContent=currentGift.message||"";
+  el("surpriseMessage").textContent=currentGift.surprise||"";
+  el("signature").textContent=en?
+    "With love, "+(currentGift.sender||""):
+    "بحبك، "+(currentGift.sender||"");
+
+  const gallery=el("photoGallery");
+  gallery.innerHTML="";
+  (currentGift.photos||[]).forEach(url=>{
+    const img=document.createElement("img");
+    img.src=url;
+    img.alt="ذكرى جميلة";
+    img.loading="lazy";
+    gallery.appendChild(img);
+  });
+
+  const songArea=el("songArea");
+  songArea.innerHTML="";
+  if(currentGift.song){
+    const heading=document.createElement("h2");
+    heading.textContent=en?"Our song 🎵":"أغنيتنا 🎵";
+    const audio=document.createElement("audio");
+    audio.controls=true;
+    audio.src=currentGift.song;
+    audio.style.width="100%";
+    songArea.append(heading,audio);
+  }
+
+  show("giftScreen");
+  if(currentGift.loveDate){
+    updateCounter();
+    setInterval(updateCounter,1000);
+  }else{
+    el("counter").textContent=en?"Every moment is special ❤️":"كل لحظة معاك جميلة ❤️";
+  }
 }
 
-document.getElementById("enteredPassword").addEventListener("keydown",e=>{
-if(e.key==="Enter")unlockGift();
-});
-
-function revealSurprise(){
-if(!currentGift)return;
-let box=document.getElementById("surpriseReveal");
-box.textContent=currentGift.surprise||"أنت أجمل حكاية ❤️";
-box.classList.remove("hidden");
+function openBox(){
+  el("giftContent").classList.remove("hidden");
+  el("boxHint").textContent=currentGift.language==="en"?"Your gift is open! ❤️":"اتفتحت الهدية! ❤️";
+  document.querySelector(".giftbox").textContent="💝";
 }
 
-loadGift();
+function updateCounter(){
+  const start=new Date(currentGift.loveDate+"T00:00:00");
+  const now=new Date();
+  let diff=now-start;
+  if(isNaN(start.getTime())||diff<0){
+    el("counter").textContent="❤️";
+    return;
+  }
+  const days=Math.floor(diff/86400000);
+  const hours=Math.floor((diff%86400000)/3600000);
+  const minutes=Math.floor((diff%3600000)/60000);
+  const seconds=Math.floor((diff%60000)/1000);
+  el("counter").textContent=
+    days+" يوم • "+hours+" ساعة • "+minutes+" دقيقة • "+seconds+" ثانية";
+}
+
+startRecipient();
 </script>
 </body>
   </html>
-  
+      
