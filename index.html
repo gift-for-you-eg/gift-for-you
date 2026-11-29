@@ -204,4 +204,31 @@ function renderPhotos(p){
   $('galleryPanel').classList.toggle('hidden',!urls.length);
 }
 function renderAudio(p){
-  le
+  let audioUrl='';if(p.songUrl)audioUrl=p.songUrl;else if(p.audio_url)audioUrl=p.audio_url;else if(Array.isArray(p.media))audioUrl=(p.media.find(x=>x.kind==='audio'||(x.type||'').startsWith('audio/'))||{}).url||'';
+  if(!audioUrl&&Array.isArray(p.media_paths)){const path=p.media_paths.find(x=>/\.(mp3|m4a|ogg|wav|aac|webm)$/i.test(x));if(path)audioUrl=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;}
+  $('audioPanel').classList.toggle('hidden',!audioUrl);if(audioUrl){$('giftAudio').src=audioUrl;$('giftAudio').load();const promise=$('giftAudio').play();if(promise&&promise.catch)promise.catch(()=>{$('audioHint').textContent='اضغط تشغيل لتسمع الأغنية 🎵';});}
+}
+function showGift(p,allowAudio){
+  show('giftScreen');$('recipientName').textContent=safeText(p.recipient)||'إلى شخص مميز';$('fromLine').textContent=p.sender?'من '+p.sender+' بكل حب':'هدية معمولة بحب';$('giftMessage').textContent=safeText(p.message);
+  $('surpriseMessage').textContent=safeText(p.surprise);$('surpriseMessage').classList.add('hidden');$('revealHeart').classList.remove('hidden');
+  renderPhotos(p);renderFuture(p);startCounter(p.loveDate);
+  if(allowAudio)renderAudio(p);
+}
+function renderFuture(p){
+  const msg=safeText(p.futureMessage);if(!msg&&!p.futureDate){$('futurePanel').classList.add('hidden');return;}
+  $('futurePanel').classList.remove('hidden');
+  if(p.futureLocked===true){$('futureArea').textContent='🔒 الرسالة دي لسه مقفولة... ارجع في التاريخ المحدد عشان تقراها ❤️';}
+  else if(msg){$('futureArea').textContent=msg;}
+  else{$('futureArea').textContent='🔒 الرسالة دي لسه مقفولة...';}
+}
+$('revealHeart').addEventListener('click',()=>{$('surpriseMessage').classList.remove('hidden');$('revealHeart').classList.add('hidden');});
+function startCounter(dateValue){
+  if(counterTimer){clearInterval(counterTimer);counterTimer=null;}
+  if(!dateValue){$('counter').classList.add('hidden');return;}
+  const start=new Date(dateValue+'T00:00:00');if(Number.isNaN(start.getTime())){$('counter').classList.add('hidden');return;}
+  $('counter').classList.remove('hidden');const update=()=>{let diff=Math.max(0,Date.now()-start.getTime());const days=Math.floor(diff/86400000);diff%=86400000;const hours=Math.floor(diff/3600000);diff%=3600000;const minutes=Math.floor(diff/60000);const seconds=Math.floor((diff%60000)/1000);$('days').textContent=days.toLocaleString('en-US');$('hours').textContent=hours;$('minutes').textContent=minutes;$('seconds').textContent=seconds;};update();counterTimer=setInterval(update,1000);
+}
+window.addEventListener('hashchange',startRecipient);startRecipient();
+</script>
+</body>
+</html>
