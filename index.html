@@ -52,8 +52,8 @@ footer{text-align:center;background:#a95383;color:white;padding:25px}
 </div>
 
 <section>
-<h2>❤️ حكاية بدأت في 1 يناير 2020</h2>
-<p>كل ثانية مع من نحب هي ذكرى جميلة</p>
+<h2>❤️ عداد الذكريات</h2>
+<p>اختار تاريخ بداية العلاقة من نموذج الإهداء ليظهر العداد هنا.</p>
 <div class="counter">
 <div class="unit"><strong id="years">0</strong><span>سنة</span></div>
 <div class="unit"><strong id="months">0</strong><span>شهر</span></div>
@@ -77,8 +77,10 @@ footer{text-align:center;background:#a95383;color:white;padding:25px}
 <section id="create">
 <div class="panel">
 <h2>💌 اصنع إهداءك الخاص</h2>
+
 <label>اسم الشخص العزيز</label>
 <input id="recipient" placeholder="اكتب الاسم هنا">
+
 <label>رسالة الإهداء</label>
 <textarea id="message" placeholder="اكتب أجمل كلماتك هنا ❤️"></textarea>
 
@@ -96,12 +98,17 @@ footer{text-align:center;background:#a95383;color:white;padding:25px}
 <div style="text-align:center">
 <button onclick="makeGift()">إنشاء رابط الإهداء 🔗</button>
 </div>
+
 <label>رابط الإهداء</label>
 <input id="shareLink" readonly placeholder="سيظهر الرابط هنا">
+
 <div style="text-align:center">
 <button onclick="shareGift()">مشاركة الإهداء ❤️</button>
 </div>
-<p style="font-size:13px;text-align:center">الرابط يتضمن الاسم والرسالة. مشاركة الصور والأغنية تحتاج تخزينًا سحابيًا.</p>
+
+<p style="font-size:13px;text-align:center">
+الرابط يتضمن الاسم والرسالة وتاريخ بداية العلاقة. الصور والأغنية تحتاج تخزينًا سحابيًا لمشاركتها.
+</p>
 </div>
 </section>
 </div>
@@ -111,7 +118,19 @@ footer{text-align:center;background:#a95383;color:white;padding:25px}
 <h1>💝 هدية خاصة لك</h1>
 <h2 id="toName"></h2>
 <p id="toMessage" style="white-space:pre-wrap"></p>
+
+<h2>❤️ عداد ذكرياتنا</h2>
+<div class="counter">
+<div class="unit"><strong id="giftYears">0</strong><span>سنة</span></div>
+<div class="unit"><strong id="giftMonths">0</strong><span>شهر</span></div>
+<div class="unit"><strong id="giftDays">0</strong><span>يوم</span></div>
+<div class="unit"><strong id="giftHours">0</strong><span>ساعة</span></div>
+<div class="unit"><strong id="giftMinutes">0</strong><span>دقيقة</span></div>
+<div class="unit"><strong id="giftSeconds">0</strong><span>ثانية</span></div>
 </div>
+<p id="giftDateLabel"></p>
+</div>
+
 <button onclick="location.hash='';location.reload()">العودة للموقع</button>
 </section>
 
@@ -121,7 +140,13 @@ footer{text-align:center;background:#a95383;color:white;padding:25px}
 </footer>
 
 <script>
-const startDate = new Date(2020,0,1,0,0,0);
+function parseLocalDate(value){
+ if(!value)return null;
+ const parts=value.split("-").map(Number);
+ if(parts.length!==3)return null;
+ const d=new Date(parts[0],parts[1]-1,parts[2],0,0,0);
+ return Number.isNaN(d.getTime())?null:d;
+}
 
 function addYears(date,n){
  let d=new Date(date);
@@ -132,6 +157,7 @@ function addYears(date,n){
  d.setDate(Math.min(day,last));
  return d;
 }
+
 function addMonths(date,n){
  let d=new Date(date);
  let day=d.getDate();
@@ -141,29 +167,63 @@ function addMonths(date,n){
  d.setDate(Math.min(day,last));
  return d;
 }
-function updateCounter(){
- let now=new Date();
- let cursor=new Date(startDate);
+
+function getParts(dateValue){
+ const start=parseLocalDate(dateValue);
+ const now=new Date();
+
+ if(!start||start>now){
+  return {years:0,months:0,days:0,hours:0,minutes:0,seconds:0};
+ }
+
+ let cursor=new Date(start);
  let years=0,months=0;
- while(addYears(cursor,1)<=now){cursor=addYears(cursor,1);years++}
- while(addMonths(cursor,1)<=now){cursor=addMonths(cursor,1);months++}
- let diff=Math.max(0,now-cursor);
- let days=Math.floor(diff/86400000);diff%=86400000;
- let hours=Math.floor(diff/3600000);diff%=3600000;
- let minutes=Math.floor(diff/60000);diff%=60000;
+
+ while(addYears(cursor,1)<=now){
+  cursor=addYears(cursor,1);
+  years++;
+ }
+
+ while(addMonths(cursor,1)<=now){
+  cursor=addMonths(cursor,1);
+  months++;
+ }
+
+ let diff=now-cursor;
+ let days=Math.floor(diff/86400000);
+ diff%=86400000;
+
+ let hours=Math.floor(diff/3600000);
+ diff%=3600000;
+
+ let minutes=Math.floor(diff/60000);
+ diff%=60000;
+
  let seconds=Math.floor(diff/1000);
- document.getElementById("years").textContent=years;
- document.getElementById("months").textContent=months;
- document.getElementById("days").textContent=days;
- document.getElementById("hours").textContent=hours;
- document.getElementById("minutes").textContent=minutes;
- document.getElementById("seconds").textContent=seconds;
+
+ return {years,months,days,hours,minutes,seconds};
 }
-updateCounter();
-setInterval(updateCounter,1000);
+
+function renderCounter(parts,prefix){
+ Object.keys(parts).forEach(key=>{
+  let id=prefix+key.charAt(0).toUpperCase()+key.slice(1);
+  let element=document.getElementById(id);
+  if(element)element.textContent=parts[key];
+ });
+}
+
+function updateHomeCounter(){
+ const value=document.getElementById("loveDate").value;
+ renderCounter(getParts(value),"");
+}
+
+document.getElementById("loveDate").max=new Date().toLocaleDateString("en-CA");
+document.getElementById("loveDate").addEventListener("change",updateHomeCounter);
+updateHomeCounter();
 
 const photos=document.getElementById("photos");
 const gallery=document.getElementById("gallery");
+
 photos.addEventListener("change",()=>{
  gallery.innerHTML="";
  [...photos.files].forEach(file=>{
@@ -175,6 +235,7 @@ photos.addEventListener("change",()=>{
 
 const song=document.getElementById("song");
 const player=document.getElementById("player");
+
 song.addEventListener("change",()=>{
  if(song.files[0]){
   player.src=URL.createObjectURL(song.files[0]);
@@ -185,21 +246,42 @@ song.addEventListener("change",()=>{
 function makeGift(){
  const name=document.getElementById("recipient").value.trim();
  const message=document.getElementById("message").value.trim();
- if(!name||!message){
-  alert("اكتب الاسم ورسالة الإهداء أولاً ❤️");
+ const loveDate=document.getElementById("loveDate").value;
+
+ if(!name||!message||!loveDate){
+  alert("اكتب الاسم والرسالة واختار تاريخ بداية العلاقة ❤️");
   return;
  }
- const data={name,message};
+
+ if(parseLocalDate(loveDate)>new Date()){
+  alert("اختار تاريخ اليوم أو تاريخًا سابقًا ❤️");
+  return;
+ }
+
+ const data={name,message,loveDate};
+
  const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
  const link=location.href.split("#")[0]+"#gift="+encoded;
+
  document.getElementById("shareLink").value=link;
 }
+
 async function shareGift(){
  const link=document.getElementById("shareLink").value;
- if(!link){alert("أنشئ رابط الإهداء أولاً");return}
+
+ if(!link){
+  alert("أنشئ رابط الإهداء أولاً");
+  return;
+ }
+
  if(navigator.share){
-  try{await navigator.share({title:"هدية خاصة لك ❤️",text:"لديك هدية جميلة!",url:link})}
-  catch(e){}
+  try{
+   await navigator.share({
+    title:"هدية خاصة لك ❤️",
+    text:"لديك هدية جميلة!",
+    url:link
+   });
+  }catch(e){}
  }else{
   try{
    await navigator.clipboard.writeText(link);
@@ -213,26 +295,53 @@ async function shareGift(){
 
 function loadGift(){
  if(!location.hash.startsWith("#gift="))return;
+
  try{
-  const data=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));
+  const data=JSON.parse(
+   decodeURIComponent(escape(atob(location.hash.slice(6))))
+  );
+
+  if(!data.name||!data.message||!data.loveDate||!parseLocalDate(data.loveDate)){
+   throw new Error("Invalid gift");
+  }
+
   document.getElementById("home").style.display="none";
   document.getElementById("received").style.display="block";
+
   document.getElementById("toName").textContent="إلى "+data.name+" ❤️";
   document.getElementById("toMessage").textContent=data.message;
+  document.getElementById("giftDateLabel").textContent="بداية حكايتنا: "+data.loveDate;
+
+  function updateGiftCounter(){
+   renderCounter(getParts(data.loveDate),"gift");
+  }
+
+  updateGiftCounter();
+  setInterval(updateGiftCounter,1000);
+
  }catch(e){
   alert("عذراً، رابط الإهداء غير صالح");
  }
 }
+
 loadGift();
 
 let en=false;
+
 function changeLang(){
  en=!en;
+
  document.documentElement.lang=en?"en":"ar";
  document.documentElement.dir=en?"ltr":"rtl";
- document.getElementById("heading").textContent=en?"Your Gift Starts Here ❤️":"هديتك تبدأ من هنا ❤️";
- document.getElementById("desc").textContent=en?"Create a special gift and keep your beautiful memories.":"اصنع هدية مميزة واحتفظ بأجمل ذكرياتك.";
- document.getElementById("langBtn").textContent=en?"العربية":"English";
+
+ document.getElementById("heading").textContent=
+  en?"Your Gift Starts Here ❤️":"هديتك تبدأ من هنا ❤️";
+
+ document.getElementById("desc").textContent=
+  en?"Create a special gift and keep your beautiful memories.":"اصنع هدية مميزة واحتفظ بأجمل ذكرياتك.";
+
+ document.getElementById("langBtn").textContent=
+  en?"العربية":"English";
 }
 </script>
 </body>
