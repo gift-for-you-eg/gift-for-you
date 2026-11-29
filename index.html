@@ -1,1 +1,68 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift For You 🎁</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fff7fb;color:#49344b}
+header{background:white;padding:20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:bold;color:#a95383}
+button{background:#a95383;color:white;border:0;padding:12px 20px;border-radius:25px;cursor:pointer}
+.hero{text-align:center;padding:70px 20px;background:linear-gradient(135deg,#ffe4f0,#fff3e8)}
+h1{font-size:36px;color:#914b76}
+.hero p{line-height:2;font-size:17px}
+section{text-align:center;padding:40px 20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;max-width:950px;margin:30px auto}
+.card{background:white;padding:25px;border-radius:20px;box-shadow:0 5px 20px #0001}
+.emoji{font-size:48px}
+.card h3{color:#a95383}
+footer{text-align:center;background:#a95383;color:white;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🎁 Gift For You</div>
+<button onclick="changeLang()">English</button>
+</header>
+
+<div class="hero">
+<h1 id="heading">هديتك تبدأ من هنا ❤️</h1>
+<p id="desc">اكتشف أجمل أفكار الهدايا لكل شخص ولكل مناسبة.</p>
+<button onclick="document.getElementById('ideas').scrollIntoView()">اكتشف الهدايا 🎁</button>
+</div>
+
+<section id="ideas">
+<h2 id="title">اكتشف أفكار الهدايا</h2>
+<div class="cards">
+<div class="card"><div class="emoji">🎂</div><h3 class="gift">هدايا أعياد الميلاد</h3><p>أفكار مميزة تجعل يوم الميلاد لا يُنسى.</p></div>
+<div class="card"><div class="emoji">🌹</div><h3 class="gift">هدايا رومانسية</h3><p>عبّر عن حبك بأجمل الهدايا.</p></div>
+<div class="card"><div class="emoji">🎀</div><h3 class="gift">هدايا للأصدقاء</h3><p>اجعل أصدقاءك يشعرون باهتمامك.</p></div>
+<div class="card"><div class="emoji">💝</div><h3 class="gift">هدايا المفاجآت</h3><p>اصنع لحظات سعيدة.</p></div>
+</div>
+</section>
+
+<footer>
+<p>Gift For You 🎁</p>
+<p id="foot">لأن كل شخص يستحق هدية جميلة ❤️</p>
+</footer>
+
+<script>
+let en=false;
+function changeLang(){
+en=!en;
+document.documentElement.lang=en?"en":"ar";
+document.documentElement.dir=en?"ltr":"rtl";
+document.getElementById("heading").textContent=en?"Your Gift Starts Here ❤️":"هديتك تبدأ من هنا ❤️";
+document.getElementById("desc").textContent=en?"Discover beautiful gift ideas for every occasion.":"اكتشف أجمل أفكار الهدايا لكل شخص ولكل مناسبة.";
+document.getElementById("title").textContent=en?"Discover Gift Ideas":"اكتشف أفكار الهدايا";
+document.getElementById("foot").textContent=en?"Everyone deserves a beautiful gift ❤️":"لأن كل شخص يستحق هدية جميلة ❤️";
+document.querySelector("header button").textContent=en?"العربية":"English";
+let names=en?["Birthday Gifts","Romantic Gifts","Gifts for Friends","Surprise Gifts"]:["هدايا أعياد الميلاد","هدايا رومانسية","هدايا للأصدقاء","هدايا المفاجآت"];
+document.querySelectorAll(".gift").forEach((x,i)=>x.textContent=names[i]);
+}
+</script>
+</body>
+</html>
