@@ -8,60 +8,228 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#fff7fb;color:#49344b}
-header{background:white;padding:20px;display:flex;justify-content:space-between;align-items:center}
+header{background:white;padding:18px;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:23px;font-weight:bold;color:#a95383}
-button{background:#a95383;color:white;border:0;padding:12px 20px;border-radius:25px;cursor:pointer}
-.hero{text-align:center;padding:70px 20px;background:linear-gradient(135deg,#ffe4f0,#fff3e8)}
-h1{font-size:36px;color:#914b76}
+button{background:#a95383;color:white;border:0;padding:12px 20px;border-radius:25px;cursor:pointer;margin:5px}
+input,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #ead1df;border-radius:12px;font:inherit}
+textarea{min-height:100px;resize:vertical}
+.hero{text-align:center;padding:55px 20px;background:linear-gradient(135deg,#ffe4f0,#fff3e8)}
+h1{font-size:34px;color:#914b76}
 .hero p{line-height:2;font-size:17px}
-section{text-align:center;padding:40px 20px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;max-width:950px;margin:30px auto}
-.card{background:white;padding:25px;border-radius:20px;box-shadow:0 5px 20px #0001}
-.emoji{font-size:48px}
+section{text-align:center;padding:35px 18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;max-width:950px;margin:25px auto}
+.card,.panel{background:white;padding:22px;border-radius:20px;box-shadow:0 5px 20px #0001}
+.emoji{font-size:45px}
 .card h3{color:#a95383}
+.panel{max-width:750px;margin:20px auto;text-align:right}
+.panel h2{text-align:center;color:#a95383}
+.counter{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px auto;max-width:650px}
+.unit{background:white;border-radius:15px;padding:16px 5px;box-shadow:0 3px 15px #0001}
+.unit strong{display:block;color:#a95383;font-size:25px}
+.unit span{font-size:13px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:15px}
+.gallery img{width:100%;height:145px;object-fit:cover;border-radius:12px}
+audio{width:100%;margin-top:12px}
+#shareLink{direction:ltr;text-align:left}
+#received{display:none}
 footer{text-align:center;background:#a95383;color:white;padding:25px}
+.hidden{display:none}
+@media(max-width:450px){h1{font-size:27px}.counter{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">🎁 Gift For You</div>
-<button onclick="changeLang()">English</button>
+<button onclick="changeLang()" id="langBtn">English</button>
 </header>
 
+<div id="home">
 <div class="hero">
 <h1 id="heading">هديتك تبدأ من هنا ❤️</h1>
-<p id="desc">اكتشف أجمل أفكار الهدايا لكل شخص ولكل مناسبة.</p>
-<button onclick="document.getElementById('ideas').scrollIntoView()">اكتشف الهدايا 🎁</button>
+<p id="desc">اصنع هدية مميزة واحتفظ بأجمل ذكرياتك.</p>
+<button onclick="document.getElementById('create').scrollIntoView()">اصنع هديتك 🎁</button>
 </div>
 
-<section id="ideas">
-<h2 id="title">اكتشف أفكار الهدايا</h2>
-<div class="cards">
-<div class="card"><div class="emoji">🎂</div><h3 class="gift">هدايا أعياد الميلاد</h3><p>أفكار مميزة تجعل يوم الميلاد لا يُنسى.</p></div>
-<div class="card"><div class="emoji">🌹</div><h3 class="gift">هدايا رومانسية</h3><p>عبّر عن حبك بأجمل الهدايا.</p></div>
-<div class="card"><div class="emoji">🎀</div><h3 class="gift">هدايا للأصدقاء</h3><p>اجعل أصدقاءك يشعرون باهتمامك.</p></div>
-<div class="card"><div class="emoji">💝</div><h3 class="gift">هدايا المفاجآت</h3><p>اصنع لحظات سعيدة.</p></div>
+<section>
+<h2>❤️ حكاية بدأت في 1 يناير 2020</h2>
+<p>كل ثانية مع من نحب هي ذكرى جميلة</p>
+<div class="counter">
+<div class="unit"><strong id="years">0</strong><span>سنة</span></div>
+<div class="unit"><strong id="months">0</strong><span>شهر</span></div>
+<div class="unit"><strong id="days">0</strong><span>يوم</span></div>
+<div class="unit"><strong id="hours">0</strong><span>ساعة</span></div>
+<div class="unit"><strong id="minutes">0</strong><span>دقيقة</span></div>
+<div class="unit"><strong id="seconds">0</strong><span>ثانية</span></div>
 </div>
+</section>
+
+<section id="ideas">
+<h2>اكتشف أفكار الهدايا 🎁</h2>
+<div class="cards">
+<div class="card"><div class="emoji">🎂</div><h3>هدايا أعياد الميلاد</h3></div>
+<div class="card"><div class="emoji">🌹</div><h3>هدايا رومانسية</h3></div>
+<div class="card"><div class="emoji">🎀</div><h3>هدايا للأصدقاء</h3></div>
+<div class="card"><div class="emoji">💝</div><h3>هدايا المفاجآت</h3></div>
+</div>
+</section>
+
+<section id="create">
+<div class="panel">
+<h2>💌 اصنع إهداءك الخاص</h2>
+<label>اسم الشخص العزيز</label>
+<input id="recipient" placeholder="اكتب الاسم هنا">
+<label>رسالة الإهداء</label>
+<textarea id="message" placeholder="اكتب أجمل كلماتك هنا ❤️"></textarea>
+
+<label>📸 أضف صور ذكرياتك</label>
+<input type="file" id="photos" accept="image/*" multiple>
+<div class="gallery" id="gallery"></div>
+
+<label>🎵 أضف أغنيتك الخاصة</label>
+<input type="file" id="song" accept="audio/*">
+<audio id="player" controls class="hidden"></audio>
+
+<div style="text-align:center">
+<button onclick="makeGift()">إنشاء رابط الإهداء 🔗</button>
+</div>
+<label>رابط الإهداء</label>
+<input id="shareLink" readonly placeholder="سيظهر الرابط هنا">
+<div style="text-align:center">
+<button onclick="shareGift()">مشاركة الإهداء ❤️</button>
+</div>
+<p style="font-size:13px;text-align:center">الرابط يتضمن الاسم والرسالة. مشاركة الصور والأغنية تحتاج تخزينًا سحابيًا.</p>
+</div>
+</section>
+</div>
+
+<section id="received">
+<div class="hero">
+<h1>💝 هدية خاصة لك</h1>
+<h2 id="toName"></h2>
+<p id="toMessage" style="white-space:pre-wrap"></p>
+</div>
+<button onclick="location.hash='';location.reload()">العودة للموقع</button>
 </section>
 
 <footer>
 <p>Gift For You 🎁</p>
-<p id="foot">لأن كل شخص يستحق هدية جميلة ❤️</p>
+<p>لأن كل شخص يستحق هدية جميلة ❤️</p>
 </footer>
 
 <script>
+const startDate = new Date(2020,0,1,0,0,0);
+
+function addYears(date,n){
+ let d=new Date(date);
+ let day=d.getDate();
+ d.setDate(1);
+ d.setFullYear(d.getFullYear()+n);
+ let last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ d.setDate(Math.min(day,last));
+ return d;
+}
+function addMonths(date,n){
+ let d=new Date(date);
+ let day=d.getDate();
+ d.setDate(1);
+ d.setMonth(d.getMonth()+n);
+ let last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ d.setDate(Math.min(day,last));
+ return d;
+}
+function updateCounter(){
+ let now=new Date();
+ let cursor=new Date(startDate);
+ let years=0,months=0;
+ while(addYears(cursor,1)<=now){cursor=addYears(cursor,1);years++}
+ while(addMonths(cursor,1)<=now){cursor=addMonths(cursor,1);months++}
+ let diff=Math.max(0,now-cursor);
+ let days=Math.floor(diff/86400000);diff%=86400000;
+ let hours=Math.floor(diff/3600000);diff%=3600000;
+ let minutes=Math.floor(diff/60000);diff%=60000;
+ let seconds=Math.floor(diff/1000);
+ document.getElementById("years").textContent=years;
+ document.getElementById("months").textContent=months;
+ document.getElementById("days").textContent=days;
+ document.getElementById("hours").textContent=hours;
+ document.getElementById("minutes").textContent=minutes;
+ document.getElementById("seconds").textContent=seconds;
+}
+updateCounter();
+setInterval(updateCounter,1000);
+
+const photos=document.getElementById("photos");
+const gallery=document.getElementById("gallery");
+photos.addEventListener("change",()=>{
+ gallery.innerHTML="";
+ [...photos.files].forEach(file=>{
+  let img=document.createElement("img");
+  img.src=URL.createObjectURL(file);
+  gallery.appendChild(img);
+ });
+});
+
+const song=document.getElementById("song");
+const player=document.getElementById("player");
+song.addEventListener("change",()=>{
+ if(song.files[0]){
+  player.src=URL.createObjectURL(song.files[0]);
+  player.classList.remove("hidden");
+ }
+});
+
+function makeGift(){
+ const name=document.getElementById("recipient").value.trim();
+ const message=document.getElementById("message").value.trim();
+ if(!name||!message){
+  alert("اكتب الاسم ورسالة الإهداء أولاً ❤️");
+  return;
+ }
+ const data={name,message};
+ const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+ const link=location.href.split("#")[0]+"#gift="+encoded;
+ document.getElementById("shareLink").value=link;
+}
+async function shareGift(){
+ const link=document.getElementById("shareLink").value;
+ if(!link){alert("أنشئ رابط الإهداء أولاً");return}
+ if(navigator.share){
+  try{await navigator.share({title:"هدية خاصة لك ❤️",text:"لديك هدية جميلة!",url:link})}
+  catch(e){}
+ }else{
+  try{
+   await navigator.clipboard.writeText(link);
+   alert("تم نسخ الرابط، يمكنك إرساله على واتساب ❤️");
+  }catch(e){
+   document.getElementById("shareLink").select();
+   alert("انسخ الرابط وأرسله على واتساب");
+  }
+ }
+}
+
+function loadGift(){
+ if(!location.hash.startsWith("#gift="))return;
+ try{
+  const data=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));
+  document.getElementById("home").style.display="none";
+  document.getElementById("received").style.display="block";
+  document.getElementById("toName").textContent="إلى "+data.name+" ❤️";
+  document.getElementById("toMessage").textContent=data.message;
+ }catch(e){
+  alert("عذراً، رابط الإهداء غير صالح");
+ }
+}
+loadGift();
+
 let en=false;
 function changeLang(){
-en=!en;
-document.documentElement.lang=en?"en":"ar";
-document.documentElement.dir=en?"ltr":"rtl";
-document.getElementById("heading").textContent=en?"Your Gift Starts Here ❤️":"هديتك تبدأ من هنا ❤️";
-document.getElementById("desc").textContent=en?"Discover beautiful gift ideas for every occasion.":"اكتشف أجمل أفكار الهدايا لكل شخص ولكل مناسبة.";
-document.getElementById("title").textContent=en?"Discover Gift Ideas":"اكتشف أفكار الهدايا";
-document.getElementById("foot").textContent=en?"Everyone deserves a beautiful gift ❤️":"لأن كل شخص يستحق هدية جميلة ❤️";
-document.querySelector("header button").textContent=en?"العربية":"English";
-let names=en?["Birthday Gifts","Romantic Gifts","Gifts for Friends","Surprise Gifts"]:["هدايا أعياد الميلاد","هدايا رومانسية","هدايا للأصدقاء","هدايا المفاجآت"];
-document.querySelectorAll(".gift").forEach((x,i)=>x.textContent=names[i]);
+ en=!en;
+ document.documentElement.lang=en?"en":"ar";
+ document.documentElement.dir=en?"ltr":"rtl";
+ document.getElementById("heading").textContent=en?"Your Gift Starts Here ❤️":"هديتك تبدأ من هنا ❤️";
+ document.getElementById("desc").textContent=en?"Create a special gift and keep your beautiful memories.":"اصنع هدية مميزة واحتفظ بأجمل ذكرياتك.";
+ document.getElementById("langBtn").textContent=en?"العربية":"English";
 }
 </script>
 </body>
